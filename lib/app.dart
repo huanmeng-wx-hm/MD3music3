@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import 'pages/account_page.dart';
 import 'pages/search_page.dart';
 
+/// 全局导航键：通知栏点击要越过两栏壳直接压到 PlayerPage。
+final GlobalKey<NavigatorState> appNavigatorKey =
+    GlobalKey<NavigatorState>();
+
 class MiniApp extends StatelessWidget {
   const MiniApp({super.key});
 
@@ -11,6 +15,7 @@ class MiniApp extends StatelessWidget {
     return MaterialApp(
       title: 'MD3Music3',
       debugShowCheckedModeBanner: false,
+      navigatorKey: appNavigatorKey,
       theme: ThemeData(
         useMaterial3: true,
         colorSchemeSeed: const Color(0xFF4C6FFF),

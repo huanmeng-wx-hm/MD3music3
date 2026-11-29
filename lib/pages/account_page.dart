@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../services/kugou_api/kugou_api_client.dart';
 import '../services/sign_in_service.dart';
+import '../services/download_dir_service.dart';
 import 'sign_in_calendar_page.dart';
 
 /// 右栏：账号 / 会员 / 关于。登录走旧仓那套二维码 API。
@@ -22,6 +23,7 @@ class _AccountPageState extends State<AccountPage>
   bool _logged = false;
   String _nickname = '未登录';
   String _vip = '—';
+  String? _downloadDir;
 
   Timer? _qrTimer;
   bool _qrActive = false;
@@ -35,6 +37,7 @@ class _AccountPageState extends State<AccountPage>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _refresh();
+    _loadDownloadDir();
   }
 
   @override
@@ -206,6 +209,46 @@ class _AccountPageState extends State<AccountPage>
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 
+  Future<void> _loadDownloadDir() async {
+    final v = await DownloadDirService.instance.saved;
+    if (mounted) setState(() => _downloadDir = v);
+  }
+
+  /// 系统目录选择器（SAF）。不画图块、不手输路径：Android 11+ 直接写路径
+  /// 落不进公共目录，系统选择器本身就是授权。
+  Future<void> _pickDownloadDir() async {
+    final picked = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('下载目录'),
+        content: Text(_downloadDir == null
+            ? '当前：应用私有目录（默认）'
+            : '当前：${DownloadDirService.instance.displayName(_downloadDir!)}'),
+        actions: [
+          if (_downloadDir != null)
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop('clear'),
+              child: const Text('恢复默认'),
+            ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop('pick'),
+            child: const Text('选择系统目录'),
+          ),
+        ],
+      ),
+    );
+    if (picked == 'clear') {
+      await DownloadDirService.instance.clear();
+      if (mounted) setState(() => _downloadDir = null);
+      _toast('已恢复默认目录');
+    } else if (picked == 'pick') {
+      final uri = await DownloadDirService.instance.pick();
+      if (!mounted) return;
+      setState(() => _downloadDir = uri);
+      _toast(uri == null ? '未选择（保持原目录）' : '已设置下载目录');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -233,6 +276,14 @@ class _AccountPageState extends State<AccountPage>
                 builder: (_) => const SignInCalendarPage(),
               ),
             ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.folder_open_outlined),
+            title: const Text('下载目录'),
+            subtitle: Text(_downloadDir == null
+                ? '默认：应用私有目录'
+                : '自选：${DownloadDirService.instance.displayName(_downloadDir!)}'),
+            onTap: _pickDownloadDir,
           ),
           const Divider(),
           const ListTile(

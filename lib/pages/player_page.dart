@@ -9,6 +9,7 @@ import '../providers/player_provider.dart';
 import '../services/kugou_api/kugou_api_client.dart';
 import '../services/kugou_api/kugou_models.dart';
 import '../services/quality_pref.dart';
+import '../services/download_dir_service.dart';
 
 /// 全屏播放器：返回 / 封面 / 歌名歌手 / 可拖进度 / 播放暂停 / 下载 / 音质。
 ///
@@ -117,14 +118,25 @@ class _PlayerPageState extends State<PlayerPage> {
       final q = await QualityPref.instance.load();
       final path =
           await OnlineDownloadService.instance.downloadSong(song, q);
+      String msg;
+      if (path == null) {
+        msg = '下载失败';
+      } else {
+        // 抄来的 downloadSong 一行不动：仍落到应用私有目录，
+        // 设了自选目录就再导出一份到系统目录（SAF tree URI）。
+        final dir = await DownloadDirService.instance.saved;
+        if (dir != null) {
+          final ok = await DownloadDirService.instance.copyOut(path);
+          msg = ok
+              ? '已导出到自选目录（${KugouQuality.labelOf(q)}）'
+              : '已下载到应用目录（导出失败）';
+        } else {
+          msg = '已下载（${KugouQuality.labelOf(q)}）';
+        }
+      }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(path == null
-              ? '下载失败'
-              : '已下载（${KugouQuality.labelOf(q)}）'),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(msg)));
     } finally {
       if (mounted) setState(() => _downloading = false);
     }

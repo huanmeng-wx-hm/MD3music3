@@ -17,6 +17,8 @@ dependencies:
   # 系统媒体通知 / 锁屏 / 线控。依赖 audio_service ^0.18.18，
   # 与 just_audio 0.10.6 共用 just_audio_platform_interface 4.6.x。
   just_audio_background: ^0.0.1-beta.17
+  # 通知点击流 AudioService.notificationClicked；与上面插件同一版本线。
+  audio_service: ^0.18.18
   # 与 just_audio / just_audio_background 的约束对齐（>=0.1.24 <0.3.0）。
   audio_session: '>=0.1.24 <0.3.0'
   provider: ^6.1.2

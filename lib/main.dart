@@ -21,7 +21,11 @@ Future<void> main() async {
       androidNotificationChannelName: '播放',
       androidNotificationOngoing: false,
       androidStopForegroundOnPause: true,
-      androidNotificationIcon: 'mipmap/ic_launcher',
+      // 改 1：不用彩色启动图标当通知小图标（会被 alpha 蒙版压成空块），
+      //       换成合规的透明底纯白 vector。
+      androidNotificationIcon: 'drawable/ic_notif_mono',
+      // 改 2：把通知底压深，纯白 action 图标才不会「白画白」。
+      notificationColor: const Color(0xFF1B1B1F),
     );
   } catch (e) {
     debugPrint('[mini] background audio init failed: $e');

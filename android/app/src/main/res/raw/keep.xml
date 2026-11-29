@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- audio_service 用 getIdentifier 按字符串查 drawable，压缩器看不到引用会删掉，
+     查到的 id 变 0 就是"能按但没图标"。这里显式保留。 -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notif_mono,
+                @drawable/audio_service_play_arrow,
+                @drawable/audio_service_pause,
+                @drawable/audio_service_stop,
+                @drawable/audio_service_skip_to_next,
+                @drawable/audio_service_skip_to_previous"
+    tools:shrinkMode="safe" />

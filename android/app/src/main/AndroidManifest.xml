@@ -19,7 +19,7 @@
 
         <!-- 官方要求：改用插件提供的 AudioServiceActivity（继承 FlutterActivity） -->
         <activity
-            android:name="com.ryanheise.audioservice.AudioServiceActivity"
+            android:name="com.huanmengwxhm.md3music3.MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:theme="@style/LaunchTheme"
@@ -38,6 +38,7 @@
         <service
             android:name="com.ryanheise.audioservice.AudioService"
             android:foregroundServiceType="mediaPlayback"
+            android:stopWithTask="false"
             android:exported="true"
             tools:ignore="Instantiatable">
             <intent-filter>
